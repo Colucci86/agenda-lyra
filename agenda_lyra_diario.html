@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda Lyra – Integrada</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background:#0f0f14; color:#eaeaf0; margin:0; padding:16px; }
+    .container { max-width:420px; margin:auto; }
+    h1 { font-size:1.3rem; margin:8px 0; }
+    h2 { font-size:1rem; margin:18px 0 8px; color:#a5a5ff; }
+    h3 { font-size:0.9rem; margin:12px 0 6px; color:#c7c7ff; }
+    input, textarea { width:100%; background:#1a1a22; color:#eaeaf0; border:none; border-radius:8px; padding:10px; margin-bottom:8px; font-size:0.9rem; }
+    textarea { resize:vertical; }
+    .day-nav { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; position:sticky; top:0; background:#0f0f14; padding:8px 0; z-index:10; }
+    button { background:#2a2a3a; color:#eaeaf0; border:none; border-radius:8px; padding:6px 12px; }
+    .box { background:#141420; border-radius:12px; padding:12px; margin-bottom:12px; }
+    .footer {
+      margin:22px 0;
+      font-size:0.75rem;
+      text-align:center;
+      color:#d4af37;
+      letter-spacing:0.6px;
+    }
+    .cols-76 { display:flex; gap:8px; }
+    .cols-76 .col { flex:1; display:flex; flex-direction:column; }
+    .cols-76 textarea { min-height:140px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="day-nav">
+    <button id="prevDay">◀</button>
+    <h1 id="dateTitle"></h1>
+    <button id="nextDay">▶</button>
+  </div>
+
+  <!-- LYRA BASE -->
+  <div class="box">
+    <h2>Intención del día (Lyra)</h2>
+    <textarea id="intention" placeholder="¿Desde dónde quiero vivir hoy?"></textarea>
+
+    <h3>Acción mínima</h3>
+    <input id="minAction" placeholder="Una sola acción" />
+  </div>
+
+      <!-- PÁGINA 76 – RECORDATORIOS / ROLES / METAS -->
+  <div class="box">
+    <h2>Página 76 · Recordatorios · Roles · Metas</h2>
+    <div class="cols-76">
+      <div class="col">
+        <h3>Recordatorios</h3>
+        <textarea id="recordatorios"></textarea>
+      </div>
+      <div class="col">
+        <h3>Roles</h3>
+        <textarea id="roles"></textarea>
+      </div>
+      <div class="col">
+        <h3>Metas</h3>
+        <textarea id="metas"></textarea>
+      </div>
+    </div>
+  </div>
+
+      <div class="box">
+    <h2>Página 77 · Agenda horaria</h2>
+    <input id="h7" placeholder="07:00" />
+    <input id="h8" placeholder="08:00" />
+    <input id="h9" placeholder="09:00" />
+    <input id="h10" placeholder="10:00" />
+    <input id="h11" placeholder="11:00" />
+    <input id="h12" placeholder="12:00" />
+    <input id="h13" placeholder="13:00" />
+    <input id="h14" placeholder="14:00" />
+    <input id="h15" placeholder="15:00" />
+    <input id="h16" placeholder="16:00" />
+    <input id="h17" placeholder="17:00" />
+    <input id="h18" placeholder="18:00" />
+    <input id="h19" placeholder="19:00" />
+    <input id="h20" placeholder="20:00" />
+    <input id="h21" placeholder="21:00" />
+    <input id="h22" placeholder="22:00" />
+    <input id="h23" placeholder="23:00" />
+    <input id="h24" placeholder="00:00" />
+  </div>
+
+  <!-- ACCIONES DEL DÍA -->
+  <div class="box">
+    <h2>Acciones del día</h2>
+    <input id="action1" placeholder="Acción clave 1" />
+    <input id="action2" placeholder="Acción clave 2" />
+  </div>
+
+  <!-- OBSERVACIÓN -->
+  <div class="box">
+    <h2>Observación</h2>
+    <input id="energy" placeholder="Energía" />
+    <input id="emotion" placeholder="Emoción dominante" />
+    <input id="body" placeholder="Cuerpo" />
+  </div>
+
+  <!-- CIERRE -->
+  <div class="box">
+    <h2>Cierre del día</h2>
+    <textarea id="reflection" placeholder="¿Qué sí hice hoy? ¿Qué aprendí?"></textarea>
+  </div>
+
+  <div class="footer">Yo conduzco ahora · Una sola acción</div>
+</div>
+
+<script>
+let currentDate = new Date();
+
+function formatDate(d){
+  return d.toLocaleDateString('es-AR',{
+    weekday:'long',
+    day:'numeric',
+    month:'long'
+  });
+}
+
+function key(){
+  return 'lyra-'+currentDate.toISOString().split('T')[0];
+}
+
+function load(){
+  const title=document.getElementById('dateTitle');
+  if(title){ title.textContent = formatDate(currentDate); }
+
+  const data=JSON.parse(localStorage.getItem(key())||'{}');
+  Object.keys(data).forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){ el.value=data[id]; }
+  });
+}
+
+function save(){
+  const ids=['intention','minAction','recordatorios','roles','metas','h7','h8','h9','h10','h11','h12','h13','h14','h15','h16','h17','h18','h19','h20','h21','h22','h23','h24','action1','action2','energy','emotion','body','reflection'];
+  const data={};
+  ids.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){ data[id]=el.value; }
+  });
+  localStorage.setItem(key(),JSON.stringify(data));
+}
+
+function changeDay(delta){
+  currentDate.setDate(currentDate.getDate()+delta);
+  load();
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('prevDay').addEventListener('click',()=>changeDay(-1));
+  document.getElementById('nextDay').addEventListener('click',()=>changeDay(1));
+  document.querySelectorAll('input,textarea').forEach(e=>e.addEventListener('input',save));
+  load();
+});
+</script>
+</body>
+</html>
